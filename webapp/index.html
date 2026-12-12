@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bandy IELTS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1226;--card:#1a1e3d;--acc:#4f8cff;--acc2:#ffd23f;--txt:#fff;--mut:#9aa3c7;--ok:#2ecc71;--bad:#ff5c5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;padding-bottom:72px}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+#mascot{width:64px;height:64px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+#mascot img{width:100%;height:100%;object-fit:cover}
+.pill{background:var(--card);border-radius:20px;padding:4px 10px;font-size:13px;color:var(--mut)}
+.pro{background:var(--acc2);color:#222;font-weight:700}
+main{padding:0 16px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+button{border:0;border-radius:12px;padding:12px 14px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;width:100%;margin-top:8px}
+button.alt{background:#2a2f5a}
+button.ok{background:var(--ok)} button.bad{background:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px}
+nav div{flex:1;text-align:center;padding:8px 0;color:var(--mut);font-size:12px}
+nav div.on{color:var(--acc2)} nav span{display:block;font-size:20px}
+#chat{max-height:50vh;overflow:auto}
+.m{padding:8px 12px;border-radius:14px;margin:6px 0;max-width:88%;white-space:pre-wrap;font-size:14px}
+.m.u{background:var(--acc);margin-left:auto}.m.a{background:#2a2f5a}
+input{width:100%;padding:12px;border-radius:12px;border:0;background:#2a2f5a;color:#fff;font-size:15px}
+.row{display:flex;gap:8px}.row button{margin-top:0}
+.hide{display:none}
+h3{margin:4px 0 8px}
+.q{font-size:20px;font-weight:700;margin:8px 0}
+.small{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div id="mascot">🎧</div>
+  <div style="flex:1"><b id="hello">Bandy</b><div class="small" id="sub">IELTS ustozingiz</div></div>
+  <span class="pill" id="xp">⭐ 0 XP</span>
+</header>
+<main>
+  <section id="tab-home">
+    <div class="card"><h3>🤖 Bandy bilan gaplashing</h3>
+      <div id="chat"></div>
+      <div class="row" style="margin-top:8px"><input id="msg" placeholder="Savol yoki matn yozing..."><button id="send" style="width:auto">➤</button></div>
+      <div class="small" id="left" style="margin-top:6px"></div>
+      <button class="alt" id="voice">🔊 Javobni ovozli eshitish</button>
+    </div>
+  </section>
+
+  <section id="tab-games" class="hide">
+    <div class="card"><h3>🎮 So'z o'yini</h3>
+      <div class="small">To'g'ri tarjimani tanlang (+5 XP)</div>
+      <div class="q" id="gq"></div><div id="go"></div>
+      <div class="small" id="gs"></div>
+    </div>
+    <div class="card"><h3>🧩 Sinonim o'yini</h3>
+      <div class="q" id="sq"></div><div id="so"></div>
+    </div>
+  </section>
+
+  <section id="tab-test" class="hide">
+    <div class="card"><h3>📝 Mock test: Reading</h3>
+      <div class="small" id="tp"></div>
+      <div class="q" id="tq"></div><div id="to"></div>
+      <div class="small" id="ts"></div>
+    </div>
+    <div class="card small">Writing va Speaking uchun Bandy'ga matningizni yuboring (Bosh sahifa) — u band bo'yicha izoh beradi.</div>
+  </section>
+
+  <section id="tab-pro" class="hide">
+    <div class="card"><h3>⭐ Bandy Pro</h3>
+      <div class="small">Cheksiz AI o'qituvchi, barcha o'yinlar, barcha mock testlar.</div>
+      <div id="status" style="margin:8px 0"></div>
+      <div id="plans"></div>
+    </div>
+  </section>
+</main>
+<nav>
+  <div class="on" data-t="home"><span>💬</span>Bandy</div>
+  <div data-t="games"><span>🎮</span>O'yinlar</div>
+  <div data-t="test"><span>📝</span>Test</div>
+  <div data-t="pro"><span>⭐</span>Pro</div>
+</nav>
+
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const initData = tg.initData;
+let me = null, history = [], lastReply = "";
+
+async function api(p, body={}) {
+  const r = await fetch('/api/'+p, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({initData, ...body})});
+  if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const $ = id => document.getElementById(id);
+
+function setMood(m) {
+  const box = $('mascot'); const emoji = {happy:'😄',thinking:'🤔',sad:'😢',cool:'😎',wink:'😉'}[m]||'🎧';
+  const img = new Image(); img.onload = () => { box.innerHTML=''; box.appendChild(img); };
+  img.onerror = () => { box.textContent = emoji; };
+  img.src = '/static/bandy/'+m+'.png';
+}
+
+function render() {
+  $('hello').textContent = 'Salom, '+(me.name||'do\'st')+'!';
+  $('xp').textContent = '⭐ '+me.xp+' XP';
+  $('left').textContent = me.pro ? '💎 Pro: cheksiz' : 'Bugun qolgan bepul savollar: '+me.ai_left;
+  $('status').innerHTML = me.pro ? '<span class="pill pro">Pro faol: '+me.pro_until.slice(0,10)+' gacha</span>' : '<span class="pill">Bepul tarif</span>';
+  const pl = $('plans'); pl.innerHTML = '';
+  for (const [k,p] of Object.entries(me.plans)) {
+    const d = document.createElement('div'); d.className='card'; d.style.background='#232852';
+    d.innerHTML = `<b>${p.days} kun</b><div class="small">${p.uzs.toLocaleString('ru')} so'm yoki ${p.stars} ⭐</div>`;
+    const b1 = document.createElement('button'); b1.textContent = '⭐ Stars bilan to\'lash'; b1.onclick = () => pay(k,'stars');
+    d.appendChild(b1);
+    if (me.uzs_enabled) { const b2 = document.createElement('button'); b2.className='alt'; b2.textContent = '💳 So\'m bilan to\'lash'; b2.onclick = () => pay(k,'uzs'); d.appendChild(b2); }
+    pl.appendChild(d);
+  }
+}
+
+async function pay(plan, method) {
+  try {
+    const {link} = await api('invoice', {plan, method});
+    tg.openInvoice(link, async s => { if (s==='paid') { me = await api('me'); render(); tg.HapticFeedback.notificationOccurred('success'); } });
+  } catch(e) { tg.showAlert('To\'lovni boshlab bo\'lmadi'); }
+}
+
+function add(role, text) {
+  const d = document.createElement('div'); d.className = 'm '+(role==='user'?'u':'a'); d.textContent = text;
+  $('chat').appendChild(d); $('chat').scrollTop = 1e9;
+}
+
+async function send() {
+  const t = $('msg').value.trim(); if (!t) return;
+  $('msg').value=''; add('user', t); setMood('thinking');
+  try {
+    const r = await api('ai', {message:t, history});
+    history.push({role:'user',content:t},{role:'assistant',content:r.reply});
+    lastReply = r.reply; add('assistant', r.reply); setMood(r.mood||'happy');
+    me = await api('me'); render();
+  } catch(e) {
+    if (e.status===402) { add('assistant','Bugungi bepul limit tugadi. Pro tarifni oling 💎'); setMood('sad'); show('pro'); }
+    else { add('assistant','Xatolik. Qayta urinib ko\'ring.'); setMood('sad'); }
+  }
+}
+$('send').onclick = send; $('msg').onkeydown = e => { if (e.key==='Enter') send(); };
+$('voice').onclick = () => {
+  if (!lastReply) return;
+  const u = new SpeechSynthesisUtterance(lastReply); u.lang='en-GB'; u.pitch=0.8; u.rate=0.95;
+  const v = speechSynthesis.getVoices().find(v=>/male|daniel|google uk english male/i.test(v.name)&&v.lang.startsWith('en'));
+  if (v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+
+// ---- content
+const WORDS = [["ubiquitous","hamma joyda bo'lgan"],["mitigate","yumshatmoq"],["scarce","kam uchraydigan"],["inevitable","muqarrar"],["coherent","izchil"],["detrimental","zararli"],["substantial","katta, sezilarli"],["elaborate","batafsil tushuntirmoq"],["controversial","munozarali"],["sustainable","barqaror"],["alleviate","yengillashtirmoq"],["prevalent","keng tarqalgan"],["reluctant","istamaydigan"],["fluctuate","tebranmoq"],["advocate","qo'llab-quvvatlamoq"]];
+const SYN = [["big","substantial"],["problem","issue"],["show","demonstrate"],["help","assist"],["important","crucial"],["increase","rise"],["buy","purchase"],["begin","commence"]];
+const TEST = {
+  p:"Urbanisation has accelerated worldwide. While cities offer employment and services, rapid growth often strains housing, transport and the environment. Planners increasingly argue that investing in public transport is more effective than building new roads, because additional roads tend to attract more cars rather than reduce congestion.",
+  q:[
+   ["According to the passage, why do new roads often fail to reduce congestion?",["They are too narrow","They attract more cars","They cost too much","They harm the environment"],1],
+   ["What do planners increasingly favour?",["More roads","Public transport investment","Fewer cities","Private cars"],1],
+   ["Rapid urban growth often ...",["Lowers housing prices","Strains infrastructure","Reduces employment","Improves the environment"],1]]
+};
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+function opts(container, choices, correct, onDone) {
+  container.innerHTML='';
+  choices.forEach((c,i) => {
+    const b = document.createElement('button'); b.className='alt'; b.textContent=c;
+    b.onclick = () => {
+      [...container.children].forEach(x=>x.disabled=true);
+      b.className = i===correct?'ok':'bad';
+      if (i!==correct) container.children[correct].className='ok';
+      setTimeout(()=>onDone(i===correct), 900);
+    };
+    container.appendChild(b);
+  });
+}
+async function xp(n){ try{ me = await api('xp',{amount:n}); render(); }catch(e){} }
+
+let score=0;
+function wordRound(){
+  const [w,t] = rnd(WORDS); const wrong = shuffle(WORDS.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[1]);
+  const ch = shuffle([t,...wrong]); $('gq').textContent = w;
+  opts($('go'), ch, ch.indexOf(t), ok => { if(ok){score++; xp(5); setMood('happy');} else setMood('sad'); $('gs').textContent='To\'g\'ri javoblar: '+score; wordRound(); });
+}
+function synRound(){
+  const [w,s] = rnd(SYN); const wrong = shuffle(SYN.filter(x=>x[1]!==s)).slice(0,3).map(x=>x[1]);
+  const ch = shuffle([s,...wrong]); $('sq').textContent = 'Synonym of "'+w+'"?';
+  opts($('so'), ch, ch.indexOf(s), ok => { if(ok) xp(5); synRound(); });
+}
+let ti=0,tc=0;
+function testRound(){
+  $('tp').textContent = TEST.p;
+  if (ti>=TEST.q.length){ $('tq').textContent='Natija: '+tc+'/'+TEST.q.length; $('to').innerHTML=''; xp(tc*10); const b=document.createElement('button'); b.textContent='Qayta'; b.onclick=()=>{ti=0;tc=0;testRound();}; $('to').appendChild(b); return; }
+  const [q,ch,c] = TEST.q[ti]; $('tq').textContent = q; $('ts').textContent = (ti+1)+'/'+TEST.q.length;
+  opts($('to'), ch, c, ok => { if(ok) tc++; ti++; testRound(); });
+}
+
+function show(t){
+  document.querySelectorAll('nav div').forEach(d=>d.classList.toggle('on', d.dataset.t===t));
+  ['home','games','test','pro'].forEach(x=>$('tab-'+x).classList.toggle('hide', x!==t));
+}
+document.querySelectorAll('nav div').forEach(d=>d.onclick=()=>show(d.dataset.t));
+
+(async()=>{
+  try { me = await api('me'); render(); } catch(e) { document.body.innerHTML='<p style="padding:20px">Mini App\'ni Telegram ichidan oching.</p>'; return; }
+  setMood('happy'); add('assistant','Hi! I\'m Bandy, your IELTS teacher. Ask me anything or send me a paragraph to check. 🎧');
+  wordRound(); synRound(); testRound();
+})();
+</script>
+</body>
+</html>
