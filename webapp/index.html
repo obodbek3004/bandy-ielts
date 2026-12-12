@@ -4,84 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Bandy IELTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0f1226;--card:#1a1e3d;--acc:#4f8cff;--acc2:#ffd23f;--txt:#fff;--mut:#9aa3c7;--ok:#2ecc71;--bad:#ff5c5c}
+:root{--bg:#0d111a;--card:#171c26;--card2:#1f2533;--line:#2a3140;--blue:#2457e0;--blue2:#173a9c;--yel:#ffc93c;--txt:#eef1f7;--mut:#939bb0;--ok:#22b573;--bad:#ef5350}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;padding-bottom:72px}
-header{display:flex;align-items:center;gap:12px;padding:14px 16px}
-#mascot{width:64px;height:64px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
-#mascot img{width:100%;height:100%;object-fit:cover}
-.pill{background:var(--card);border-radius:20px;padding:4px 10px;font-size:13px;color:var(--mut)}
-.pro{background:var(--acc2);color:#222;font-weight:700}
-main{padding:0 16px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
-button{border:0;border-radius:12px;padding:12px 14px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;width:100%;margin-top:8px}
-button.alt{background:#2a2f5a}
-button.ok{background:var(--ok)} button.bad{background:var(--bad)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px}
-nav div{flex:1;text-align:center;padding:8px 0;color:var(--mut);font-size:12px}
-nav div.on{color:var(--acc2)} nav span{display:block;font-size:20px}
-#chat{max-height:50vh;overflow:auto}
-.m{padding:8px 12px;border-radius:14px;margin:6px 0;max-width:88%;white-space:pre-wrap;font-size:14px}
-.m.u{background:var(--acc);margin-left:auto}.m.a{background:#2a2f5a}
-input{width:100%;padding:12px;border-radius:12px;border:0;background:#2a2f5a;color:#fff;font-size:15px}
-.row{display:flex;gap:8px}.row button{margin-top:0}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Manrope,system-ui,sans-serif;padding-bottom:104px}
+main{padding:16px 16px 0}
+h1{font-size:30px;margin:0;font-weight:800}
+h2{font-size:17px;margin:22px 4px 10px}
+h3{font-size:18px;margin:0 0 4px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{background:var(--card2);border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.gold{border-color:var(--yel);color:var(--yel);background:#2a2414}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+.small{color:var(--mut);font-size:13px;line-height:1.45}
+.center{text-align:center}
+.hero img{height:190px;display:block;margin:0 auto}
+.hero p{font-size:19px;font-weight:800;margin:10px 12px 18px;line-height:1.35}
+button{font-family:inherit;border:0;border-radius:99px;padding:15px;background:var(--blue);box-shadow:0 4px 0 var(--blue2);color:#fff;font-size:16px;font-weight:800;width:100%;margin-top:12px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue2)}
+button.alt{background:var(--card2);box-shadow:0 3px 0 #141923;border-radius:16px;font-weight:700;text-align:left;padding:14px 16px}
+button.ok{background:var(--ok);box-shadow:0 3px 0 #147a4d;border-radius:16px}
+button.bad{background:var(--bad);box-shadow:0 3px 0 #a33634;border-radius:16px}
+.row-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.row-item:first-of-type{border-top:0}
+.row-item i{font-style:normal;font-size:24px;width:34px;text-align:center}
+.row-item div{flex:1}.row-item b{display:block;font-size:16px}
+.row-item:after{content:"›";color:var(--mut);font-size:24px}
+.week{display:flex;gap:6px;margin-top:12px}
+.week div{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:8px 0;text-align:center;font-size:12px;color:var(--mut)}
+.week div:after{content:"○";display:block;font-size:16px}
+.week div.today{border-color:var(--blue);color:#fff}
+.week div.done{background:#12291f;border-color:#12291f;color:#fff}
+.week div.done:after{content:"✓";color:var(--ok)}
+.q{font-size:21px;font-weight:800;margin:12px 0 4px;line-height:1.35}
+.passage{background:var(--card2);border-radius:16px;padding:14px;font-size:14px;line-height:1.6;margin-top:10px}
+#tab-bandy .hero img{height:240px}
+#state{display:inline-block;margin-top:8px}
+.wave{display:flex;gap:4px;justify-content:center;align-items:center;height:36px;margin:8px 0}
+.wave b{width:5px;height:8px;border-radius:5px;background:var(--yel)}
+.talking .wave b{animation:w .7s ease-in-out infinite alternate}
+.wave b:nth-child(2n){animation-delay:.2s!important}.wave b:nth-child(3n){animation-delay:.4s!important}
+@keyframes w{to{height:32px}}
+#chat{display:flex;flex-direction:column}
+.m{padding:11px 14px;border-radius:18px;margin:5px 0;max-width:88%;white-space:pre-wrap;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.m.u{background:var(--blue);align-self:flex-end}.m.a{background:var(--card);align-self:flex-start}
+.inrow{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;padding:15px 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:#fff;font:inherit}
+.inrow button{width:54px;margin:0;padding:0}
 .hide{display:none}
-h3{margin:4px 0 8px}
-.q{font-size:20px;font-weight:700;margin:8px 0}
-.small{color:var(--mut);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 4px 10px}
+nav div{flex:1;text-align:center;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer}
+nav div.on{color:#fff}
+nav span{display:block;font-size:21px;height:30px;filter:grayscale(.6)}
+nav div.on span{filter:none}
+nav .mid span{width:74px;height:74px;margin:-38px auto 2px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffe08a,#ffb020);border:5px solid var(--bg);filter:none;overflow:hidden}
+nav .mid span img{width:100%;height:100%;object-fit:cover}
+
+#react{position:fixed;right:12px;bottom:104px;width:112px;height:112px;pointer-events:none;z-index:5}
+#face{width:200px;height:200px;margin:0 auto;display:block;cursor:pointer}
+.hero img{cursor:pointer}
+.a-happy{animation:bounce .7s ease-in-out infinite}
+.a-cool{animation:sway 1.6s ease-in-out infinite}
+.a-thinking{animation:tilt 1.8s ease-in-out infinite}
+.a-love{animation:beat .8s ease-in-out infinite}
+.a-laughing{animation:shake .35s linear infinite}
+.a-angry{animation:shake .18s linear infinite}
+.a-surprised{animation:pop .8s ease-out infinite}
+.a-sad{animation:droop 2s ease-in-out infinite}
+.a-sleepy{animation:breathe 2.6s ease-in-out infinite}
+.a-wink{animation:tilt 1s ease-in-out infinite}
+.a-unimpressed{animation:sway 3s ease-in-out infinite}
+.a-thumbs{animation:pop .9s ease-out infinite}
+@keyframes bounce{50%{transform:translateY(-10px)}}
+@keyframes sway{25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
+@keyframes tilt{50%{transform:rotate(-10deg)}}
+@keyframes beat{50%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+@keyframes pop{0%{transform:scale(.8)}40%{transform:scale(1.12)}60%,100%{transform:scale(1)}}
+@keyframes droop{50%{transform:translateY(9px) rotate(5deg)}}
+@keyframes breathe{50%{transform:scale(.93) translateY(6px)}}
+@media (prefers-reduced-motion:reduce){[class^="a-"]{animation:none}}
 </style>
 </head>
 <body>
-<header>
-  <div id="mascot">🎧</div>
-  <div style="flex:1"><b id="hello">Bandy</b><div class="small" id="sub">IELTS ustozingiz</div></div>
-  <span class="pill" id="xp">⭐ 0 XP</span>
-</header>
 <main>
-  <section id="tab-home">
-    <div class="card"><h3>🤖 Bandy bilan gaplashing</h3>
-      <div id="chat"></div>
-      <div class="row" style="margin-top:8px"><input id="msg" placeholder="Savol yoki matn yozing..."><button id="send" style="width:auto">➤</button></div>
-      <div class="small" id="left" style="margin-top:6px"></div>
-      <button class="alt" id="voice">🔊 Javobni ovozli eshitish</button>
-    </div>
-  </section>
+<section id="tab-home">
+  <div class="top"><h1>Bugun</h1><span class="pill" id="xp">⭐ 0 XP</span></div>
+  <div class="hero center"><div class="bandy"></div><p id="hello">Salom!</p></div>
+  <div class="card">
+    <div class="small">Bugungi mashq · IELTS Reading</div>
+    <div class="q">Urbanisation: shaharlar o‘sishi haqida matn</div>
+    <div class="small">3 ta savol · har to‘g‘ri javob +10 XP</div>
+    <button data-go="test">▶ Boshlash</button>
+    <div class="small center" id="left" style="margin-top:12px"></div>
+  </div>
+  <div class="card"><div class="small">Bu hafta</div><div class="week" id="week"></div></div>
+  <div class="card">
+    <div class="row-item" data-go="bandy"><i>💬</i><div><b>Bandy bilan suhbat</b><span class="small">Savol bering yoki matn tekshirting</span></div></div>
+    <div class="row-item" data-go="games"><i>🎮</i><div><b>O‘yinlar</b><span class="small">So‘z va sinonim o‘yinlari</span></div></div>
+  </div>
+</section>
 
-  <section id="tab-games" class="hide">
-    <div class="card"><h3>🎮 So'z o'yini</h3>
-      <div class="small">To'g'ri tarjimani tanlang (+5 XP)</div>
-      <div class="q" id="gq"></div><div id="go"></div>
-      <div class="small" id="gs"></div>
-    </div>
-    <div class="card"><h3>🧩 Sinonim o'yini</h3>
-      <div class="q" id="sq"></div><div id="so"></div>
-    </div>
-  </section>
+<section id="tab-test" class="hide">
+  <div class="top"><h1>Imtihon</h1><span class="pill gold">IELTS</span></div>
+  <div class="card"><h3>Reading mock</h3><div class="small" id="ts"></div>
+    <div class="passage" id="tp"></div><div class="q" id="tq"></div><div id="to"></div></div>
+  <div class="card"><div class="row-item" data-go="bandy"><i>✍️</i><div><b>Writing tekshiruvi</b><span class="small">Matningizni yuboring, Bandy band bo‘yicha izoh beradi</span></div></div></div>
+</section>
 
-  <section id="tab-test" class="hide">
-    <div class="card"><h3>📝 Mock test: Reading</h3>
-      <div class="small" id="tp"></div>
-      <div class="q" id="tq"></div><div id="to"></div>
-      <div class="small" id="ts"></div>
-    </div>
-    <div class="card small">Writing va Speaking uchun Bandy'ga matningizni yuboring (Bosh sahifa) — u band bo'yicha izoh beradi.</div>
-  </section>
+<section id="tab-bandy" class="hide">
+  <div class="hero center"><img id="face" class="a-happy" src="/static/bandy/happy.png" alt="Bandy"><span class="pill" id="state">● Tayyor</span>
+    <div class="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+  <div id="chat"></div>
+  <div class="inrow"><input id="msg" placeholder="Savol yoki matn yozing..."><button id="send" aria-label="Yuborish">➤</button></div>
+  <button class="alt center" id="voice" style="text-align:center">🔊 Javobni ovozli eshitish</button>
+</section>
 
-  <section id="tab-pro" class="hide">
-    <div class="card"><h3>⭐ Bandy Pro</h3>
-      <div class="small">Cheksiz AI o'qituvchi, barcha o'yinlar, barcha mock testlar.</div>
-      <div id="status" style="margin:8px 0"></div>
-      <div id="plans"></div>
-    </div>
-  </section>
+<section id="tab-games" class="hide">
+  <div class="top"><h1>O‘yinlar</h1></div>
+  <div class="card"><h3>🎮 So‘z o‘yini</h3><div class="small">To‘g‘ri tarjimani tanlang (+5 XP)</div>
+    <div class="q" id="gq"></div><div id="go"></div><div class="small" id="gs" style="margin-top:10px"></div></div>
+  <div class="card"><h3>🧩 Sinonim o‘yini</h3><div class="q" id="sq"></div><div id="so"></div></div>
+</section>
+
+<section id="tab-pro" class="hide">
+  <div class="top"><h1>Pro</h1><div id="status"></div></div>
+  <div class="card"><h3>💎 Bandy Pro</h3><div class="small">Cheksiz AI o‘qituvchi, barcha o‘yinlar va mock testlar.</div></div>
+  <div id="plans"></div>
+</section>
 </main>
+<img id="react" class="hide" alt="">
 <nav>
-  <div class="on" data-t="home"><span>💬</span>Bandy</div>
-  <div data-t="games"><span>🎮</span>O'yinlar</div>
-  <div data-t="test"><span>📝</span>Test</div>
-  <div data-t="pro"><span>⭐</span>Pro</div>
+  <div class="on" data-t="home"><span>🏠</span>Bugun</div>
+  <div data-t="test"><span>🎓</span>Imtihon</div>
+  <div data-t="bandy" class="mid"><span class="bandy"></span>Bandy</div>
+  <div data-t="games"><span>🎮</span>O‘yinlar</div>
+  <div data-t="pro"><span>💎</span>Pro</div>
 </nav>
 
 <script>
@@ -96,25 +156,51 @@ async function api(p, body={}) {
 }
 const $ = id => document.getElementById(id);
 
+document.querySelectorAll('.bandy').forEach(e=>{ const head = e.closest('nav'); e.innerHTML = '<img src="/static/bandy/'+(head?'head':'main')+'.png" alt="Bandy">'; });
+const MOODS = ['happy','cool','thinking','love','laughing','angry','surprised','sad','sleepy','wink','unimpressed','thumbs'];
+MOODS.forEach(m=>{ new Image().src='/static/bandy/'+m+'.png'; });
+let idle;
 function setMood(m) {
-  const box = $('mascot'); const emoji = {happy:'😄',thinking:'🤔',sad:'😢',cool:'😎',wink:'😉'}[m]||'🎧';
-  const img = new Image(); img.onload = () => { box.innerHTML=''; box.appendChild(img); };
-  img.onerror = () => { box.textContent = emoji; };
-  img.src = '/static/bandy/'+m+'.png';
+  if (!MOODS.includes(m)) m='happy';
+  $('face').src='/static/bandy/'+m+'.png'; $('face').className='a-'+m;
+  $('state').textContent = m==='thinking' ? '● O‘ylayapti' : m==='sleepy' ? '● Uxlayapti' : '● Tayyor';
+  clearTimeout(idle); if (m!=='sleepy' && m!=='thinking') idle=setTimeout(()=>setMood('sleepy'), 45000);
+}
+let hideT;
+function react(m) {
+  const r=$('react'); r.src='/static/bandy/'+m+'.png'; r.className='a-'+m;
+  clearTimeout(hideT); hideT=setTimeout(()=>r.className='hide', 1600);
+}
+let taps=0;
+document.addEventListener('click', e => {
+  if (e.target.id==='face') setMood(MOODS[++taps % MOODS.length]);
+  else if (e.target.closest('.hero')) react(MOODS[++taps % MOODS.length]);
+});
+
+// kunlik faollik (shu qurilmada saqlanadi)
+const dayKey = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function days(){ try { return JSON.parse(localStorage.getItem('bandyDays'))||[]; } catch(e){ return []; } }
+function mark(){ const a=days(), k=dayKey(new Date()); if(!a.includes(k)){ a.push(k); try{localStorage.setItem('bandyDays',JSON.stringify(a.slice(-60)));}catch(e){} } week(); }
+function week(){
+  const now=new Date(), t=(now.getDay()+6)%7, a=days();
+  $('week').innerHTML=['Du','Se','Ch','Pa','Ju','Sh','Ya'].map((n,i)=>{
+    const d=new Date(now); d.setDate(now.getDate()-t+i);
+    return '<div class="'+(a.includes(dayKey(d))?'done':i===t?'today':'')+'">'+n+'</div>';
+  }).join('');
 }
 
 function render() {
   $('hello').textContent = 'Salom, '+(me.name||'do\'st')+'!';
   $('xp').textContent = '⭐ '+me.xp+' XP';
   $('left').textContent = me.pro ? '💎 Pro: cheksiz' : 'Bugun qolgan bepul savollar: '+me.ai_left;
-  $('status').innerHTML = me.pro ? '<span class="pill pro">Pro faol: '+me.pro_until.slice(0,10)+' gacha</span>' : '<span class="pill">Bepul tarif</span>';
+  $('status').innerHTML = me.pro ? '<span class="pill gold">'+me.pro_until.slice(0,10)+' gacha</span>' : '<span class="pill">Bepul tarif</span>';
   const pl = $('plans'); pl.innerHTML = '';
   for (const [k,p] of Object.entries(me.plans)) {
-    const d = document.createElement('div'); d.className='card'; d.style.background='#232852';
+    const d = document.createElement('div'); d.className='card'; 
     d.innerHTML = `<b>${p.days} kun</b><div class="small">${p.uzs.toLocaleString('ru')} so'm yoki ${p.stars} ⭐</div>`;
     const b1 = document.createElement('button'); b1.textContent = '⭐ Stars bilan to\'lash'; b1.onclick = () => pay(k,'stars');
     d.appendChild(b1);
-    if (me.uzs_enabled) { const b2 = document.createElement('button'); b2.className='alt'; b2.textContent = '💳 So\'m bilan to\'lash'; b2.onclick = () => pay(k,'uzs'); d.appendChild(b2); }
+    if (me.uzs_enabled) { const b2 = document.createElement('button'); b2.textContent = '💳 So\'m bilan to\'lash'; b2.onclick = () => pay(k,'uzs'); d.appendChild(b2); }
     pl.appendChild(d);
   }
 }
@@ -122,7 +208,7 @@ function render() {
 async function pay(plan, method) {
   try {
     const {link} = await api('invoice', {plan, method});
-    tg.openInvoice(link, async s => { if (s==='paid') { me = await api('me'); render(); tg.HapticFeedback.notificationOccurred('success'); } });
+    tg.openInvoice(link, async s => { if (s==='paid') { react('love'); me = await api('me'); render(); tg.HapticFeedback.notificationOccurred('success'); } });
   } catch(e) { tg.showAlert('To\'lovni boshlab bo\'lmadi'); }
 }
 
@@ -133,7 +219,7 @@ function add(role, text) {
 
 async function send() {
   const t = $('msg').value.trim(); if (!t) return;
-  $('msg').value=''; add('user', t); setMood('thinking');
+  $('msg').value=''; add('user', t); setMood('thinking'); mark();
   try {
     const r = await api('ai', {message:t, history});
     history.push({role:'user',content:t},{role:'assistant',content:r.reply});
@@ -149,7 +235,9 @@ $('voice').onclick = () => {
   if (!lastReply) return;
   const u = new SpeechSynthesisUtterance(lastReply); u.lang='en-GB'; u.pitch=0.8; u.rate=0.95;
   const v = speechSynthesis.getVoices().find(v=>/male|daniel|google uk english male/i.test(v.name)&&v.lang.startsWith('en'));
-  if (v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if (v) u.voice=v; const talk = on => { $('tab-bandy').classList.toggle('talking', on); $('state').textContent = on ? '● Gapiryapti' : '● Tayyor'; };
+  u.onstart = () => talk(true); u.onend = u.onerror = () => talk(false);
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
 };
 
 // ---- content
@@ -170,7 +258,7 @@ function opts(container, choices, correct, onDone) {
   choices.forEach((c,i) => {
     const b = document.createElement('button'); b.className='alt'; b.textContent=c;
     b.onclick = () => {
-      [...container.children].forEach(x=>x.disabled=true);
+      [...container.children].forEach(x=>x.disabled=true); mark();
       b.className = i===correct?'ok':'bad';
       if (i!==correct) container.children[correct].className='ok';
       setTimeout(()=>onDone(i===correct), 900);
@@ -184,30 +272,32 @@ let score=0;
 function wordRound(){
   const [w,t] = rnd(WORDS); const wrong = shuffle(WORDS.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[1]);
   const ch = shuffle([t,...wrong]); $('gq').textContent = w;
-  opts($('go'), ch, ch.indexOf(t), ok => { if(ok){score++; xp(5); setMood('happy');} else setMood('sad'); $('gs').textContent='To\'g\'ri javoblar: '+score; wordRound(); });
+  opts($('go'), ch, ch.indexOf(t), ok => { if(ok){score++; xp(5); react(score%5===0?'love':'thumbs');} else react('sad'); $('gs').textContent='To\'g\'ri javoblar: '+score; wordRound(); });
 }
 function synRound(){
   const [w,s] = rnd(SYN); const wrong = shuffle(SYN.filter(x=>x[1]!==s)).slice(0,3).map(x=>x[1]);
   const ch = shuffle([s,...wrong]); $('sq').textContent = 'Synonym of "'+w+'"?';
-  opts($('so'), ch, ch.indexOf(s), ok => { if(ok) xp(5); synRound(); });
+  opts($('so'), ch, ch.indexOf(s), ok => { if(ok) xp(5); react(ok?'wink':'surprised'); synRound(); });
 }
 let ti=0,tc=0;
 function testRound(){
   $('tp').textContent = TEST.p;
-  if (ti>=TEST.q.length){ $('tq').textContent='Natija: '+tc+'/'+TEST.q.length; $('to').innerHTML=''; xp(tc*10); const b=document.createElement('button'); b.textContent='Qayta'; b.onclick=()=>{ti=0;tc=0;testRound();}; $('to').appendChild(b); return; }
+  if (ti>=TEST.q.length){ $('tq').textContent='Natija: '+tc+'/'+TEST.q.length; $('to').innerHTML=''; xp(tc*10); react(tc===TEST.q.length?'cool':tc?'laughing':'sad'); const b=document.createElement('button'); b.textContent='Qayta'; b.onclick=()=>{ti=0;tc=0;testRound();}; $('to').appendChild(b); return; }
   const [q,ch,c] = TEST.q[ti]; $('tq').textContent = q; $('ts').textContent = (ti+1)+'/'+TEST.q.length;
-  opts($('to'), ch, c, ok => { if(ok) tc++; ti++; testRound(); });
+  opts($('to'), ch, c, ok => { if(ok) tc++; react(ok?'thumbs':'unimpressed'); ti++; testRound(); });
 }
 
 function show(t){
   document.querySelectorAll('nav div').forEach(d=>d.classList.toggle('on', d.dataset.t===t));
-  ['home','games','test','pro'].forEach(x=>$('tab-'+x).classList.toggle('hide', x!==t));
+  ['home','test','bandy','games','pro'].forEach(x=>$('tab-'+x).classList.toggle('hide', x!==t));
+  window.scrollTo(0,0);
 }
 document.querySelectorAll('nav div').forEach(d=>d.onclick=()=>show(d.dataset.t));
+document.querySelectorAll('[data-go]').forEach(d=>d.onclick=()=>show(d.dataset.go));
 
 (async()=>{
   try { me = await api('me'); render(); } catch(e) { document.body.innerHTML='<p style="padding:20px">Mini App\'ni Telegram ichidan oching.</p>'; return; }
-  setMood('happy'); add('assistant','Hi! I\'m Bandy, your IELTS teacher. Ask me anything or send me a paragraph to check. 🎧');
+  week(); setMood('happy'); add('assistant','Hi! I\'m Bandy, your IELTS teacher. Ask me anything or send me a paragraph to check. 🎧');
   wordRound(); synRound(); testRound();
 })();
 </script>
